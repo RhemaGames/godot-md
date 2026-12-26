@@ -1,0 +1,15 @@
+config_version=5
+
+[application]
+
+config/name="godot-md"
+config/description="Markdown for Godot: a parser, a viewer and an editor"
+config/features=PackedStringArray("4.6")
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/godot_md/plugin.cfg")
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
