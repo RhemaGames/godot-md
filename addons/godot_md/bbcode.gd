@@ -12,6 +12,8 @@ var colors := {"link": Color("0b6fa8"), "quote": Color(0.5, 0.5, 0.5, 0.12), "co
 var image_path := Callable()
 ## The widest a picture is shown, in pixels. 0: as wide as it is.
 var image_width := 0
+## True shows each line end inside a paragraph as a new line, as GitHub's comments do.
+var line_breaks := false
 
 static func escape(s:String) -> String:
 	return s.replace("[", "[lb]")
@@ -94,7 +96,7 @@ func _inline(n) -> String:
 			"emph": out += "[i]%s[/i]" % _inline(c)
 			"strong": out += "[b]%s[/b]" % _inline(c)
 			"strike": out += "[s]%s[/s]" % _inline(c)
-			"softbreak": out += " "
+			"softbreak": out += "\n" if line_breaks else " "
 			"break": out += "\n"
 			"link": out += "[url=%s][color=%s]%s[/color][/url]" % [escape_url(c.data.url), _hex("link"), _inline(c)]
 			"image": out += _image(c)
@@ -103,6 +105,7 @@ func _inline(n) -> String:
 func _image(n) -> String:
 	var path = str(image_path.call(n.data.url)) if image_path.is_valid() else ""
 	if path != "":
-		return "[img%s]%s[/img]" % [" width=%d" % image_width if image_width > 0 else "", path]
+		var picture = load(path) if image_width > 0 else null
+		return "[img%s]%s[/img]" % [" width=%d" % image_width if picture is Texture2D and picture.get_width() > image_width else "", path]
 	var alt = n.plain_text()
 	return "[i]%s[/i]" % escape(alt if alt != "" else n.data.url.get_file())

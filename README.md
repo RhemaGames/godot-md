@@ -25,6 +25,9 @@ $MarkdownLabel.image_loader = func(url:String, done:Callable):
 	done.call(my_pictures.get(url))  # a Texture2D, now or later; null shows the description
 ```
 
+A picture wider than the label is made to fit it. With `line_breaks` on, each line end inside a paragraph is shown as a new
+line, as in GitHub's comments; the editor has the same setting for its preview.
+
 ## Edit Markdown
 
 Instantiate `addons/godot_md/markdown_editor.tscn`. Read or set `markdown`, and listen to `changed`. Its picture button
