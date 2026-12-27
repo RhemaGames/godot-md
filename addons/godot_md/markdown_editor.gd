@@ -29,6 +29,13 @@ signal link_clicked(url:String)
 		if is_node_ready():
 			%Text.placeholder_text = value
 
+## As MarkdownLabel's, for the preview.
+@export var line_breaks := false:
+	set(value):
+		line_breaks = value
+		if is_node_ready():
+			%Preview.line_breaks = value
+
 ## As MarkdownLabel's.
 var image_loader := Callable():
 	set(value):
@@ -40,11 +47,16 @@ func _ready() -> void:
 	%Text.text = markdown
 	%Text.placeholder_text = placeholder
 	%Preview.image_loader = image_loader
+	%Preview.line_breaks = line_breaks
 	_preview()
 
 ## Puts a picture at the cursor.
 func insert_image(url:String, description := "") -> void:
 	_insert("![%s](%s)" % [description.replace("[", "\\[").replace("]", "\\]"), "<%s>" % url if url.contains(" ") else url])
+
+## Puts a link at the cursor.
+func insert_link(url:String, text:String) -> void:
+	_insert("[%s](%s)" % [text.replace("[", "\\[").replace("]", "\\]"), "<%s>" % url if url.contains(" ") else url])
 
 func _insert(what:String) -> void:
 	%Text.insert_text_at_caret(what)

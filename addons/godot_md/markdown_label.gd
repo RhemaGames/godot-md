@@ -20,6 +20,12 @@ const THEME_TYPE := &"MarkdownLabel"
 		markdown = value
 		_refresh()
 
+## Shows each line end inside a paragraph as a new line, as GitHub's comments do.
+@export var line_breaks := false:
+	set(value):
+		line_breaks = value
+		_refresh()
+
 ## [code]func(url:String, done:Callable) -> void[/code]. Call [code]done.call(texture)[/code] now or later; with null, or
 ## never, the picture's description is shown.
 var image_loader := Callable():
@@ -30,18 +36,24 @@ var image_loader := Callable():
 
 var _pictures := {}  # url -> Texture2D, or null while it's asked for
 var _queued := false
+var _shown_width := 0  # the width pictures were last fitted to
 
 func _init() -> void:
 	bbcode_enabled = true
 	fit_content = true
 
 func _ready() -> void:
+	resized.connect(_on_resized)
 	if !meta_clicked.is_connected(_on_meta_clicked):
 		meta_clicked.connect(_on_meta_clicked)
 	_show()
 
 func _notification(what:int) -> void:
 	if what == NOTIFICATION_THEME_CHANGED:
+		_refresh()
+
+func _on_resized() -> void:
+	if _pictures.values().any(func(t): return t != null) and int(size.x) != _shown_width:
 		_refresh()
 
 func _refresh() -> void:
@@ -51,6 +63,7 @@ func _refresh() -> void:
 
 func _show() -> void:
 	_queued = false
+	_shown_width = int(size.x)
 	var r = Bbcode.new()
 	for c in r.colors:
 		if has_theme_color(c, THEME_TYPE):
@@ -59,6 +72,8 @@ func _show() -> void:
 		if has_theme_constant("h%d" % (i + 1), THEME_TYPE):
 			r.heading_sizes[i] = get_theme_constant("h%d" % (i + 1), THEME_TYPE)
 	r.image_path = _picture
+	r.line_breaks = line_breaks
+	r.image_width = int(size.x) if size.x >= 32 else 0  # a wider picture is made to fit; before layout there is no width
 	text = r.render(Parser.new().parse(markdown))
 
 func _picture(url:String) -> String:

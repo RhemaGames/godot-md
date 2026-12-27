@@ -89,9 +89,36 @@ func _init():
 	ed.markdown = ""
 	ed.insert_image("p://my road", "A [road]")
 	var img = Parser.new().parse(ed.markdown).children[0].children[0]
+	ed.markdown = ""
+	ed.insert_link("p://a b", "A [clip]")
+	var lk = Parser.new().parse(ed.markdown).children[0].children[0]
+	ok("a link is put in", lk.type == "link" and lk.data.url == "p://a b" and lk.plain_text() == "A [clip]", ed.markdown)
+	ed.markdown = ""
+	ed.insert_image("p://my road", "A [road]")
 	ok("a picture is asked for, then put in", wanted[0] == 1 and img.type == "image" and img.data.url == "p://my road" and img.plain_text() == "A [road]", ed.markdown)
 	await create_timer(0.4).timeout
 	ok("the preview follows", ed.get_node("%Preview").get_parsed_text() == "A [road]", ed.get_node("%Preview").get_parsed_text())
+
+	var lb = load("res://addons/godot_md/markdown_label.tscn").instantiate()
+	lb.custom_minimum_size.x = 200
+	lb.size.x = 200
+	root.add_child(lb)
+	lb.markdown = "one\ntwo"
+	await process_frame
+	await process_frame
+	ok("a line end is a space", lb.get_parsed_text() == "one two", lb.get_parsed_text())
+	lb.line_breaks = true
+	await process_frame
+	await process_frame
+	ok("...or a new line, if asked for", lb.get_parsed_text() == "one\ntwo", lb.get_parsed_text())
+	lb.image_loader = func(url, done): done.call(ImageTexture.create_from_image(Image.create_empty(900 if url == "wide" else 40, 90, false, Image.FORMAT_RGB8)))
+	lb.markdown = "![a](wide)\n\n![b](small)"
+	for i in 6: await process_frame
+	ok("a wide picture is made to fit, a small one isn't stretched", lb.text.count("width=200") == 1 and lb.text.count("[img") == 2 and lb.size.x == 200, lb.text)
+	lb.custom_minimum_size.x = 300
+	lb.size.x = 300
+	for i in 6: await process_frame
+	ok("...again when the label gets wider", lb.text.count("width=300") == 1, lb.text)
 
 	var long = FileAccess.get_file_as_string("res://tests/sample.md").repeat(40)
 	var at = Time.get_ticks_msec()
