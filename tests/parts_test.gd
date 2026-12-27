@@ -89,6 +89,12 @@ func _init():
 	ed.markdown = ""
 	ed.insert_image("p://my road", "A [road]")
 	var img = Parser.new().parse(ed.markdown).children[0].children[0]
+	ed.markdown = ""
+	ed.insert_link("p://a b", "A [clip]")
+	var lk = Parser.new().parse(ed.markdown).children[0].children[0]
+	ok("a link is put in", lk.type == "link" and lk.data.url == "p://a b" and lk.plain_text() == "A [clip]", ed.markdown)
+	ed.markdown = ""
+	ed.insert_image("p://my road", "A [road]")
 	ok("a picture is asked for, then put in", wanted[0] == 1 and img.type == "image" and img.data.url == "p://my road" and img.plain_text() == "A [road]", ed.markdown)
 	await create_timer(0.4).timeout
 	ok("the preview follows", ed.get_node("%Preview").get_parsed_text() == "A [road]", ed.get_node("%Preview").get_parsed_text())

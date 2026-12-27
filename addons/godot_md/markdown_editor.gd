@@ -54,6 +54,10 @@ func _ready() -> void:
 func insert_image(url:String, description := "") -> void:
 	_insert("![%s](%s)" % [description.replace("[", "\\[").replace("]", "\\]"), "<%s>" % url if url.contains(" ") else url])
 
+## Puts a link at the cursor.
+func insert_link(url:String, text:String) -> void:
+	_insert("[%s](%s)" % [text.replace("[", "\\[").replace("]", "\\]"), "<%s>" % url if url.contains(" ") else url])
+
 func _insert(what:String) -> void:
 	%Text.insert_text_at_caret(what)
 	%Text.grab_focus()
