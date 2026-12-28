@@ -33,6 +33,17 @@ line, as in GitHub's comments; the editor has the same setting for its preview.
 Instantiate `addons/godot_md/markdown_editor.tscn`. Read or set `markdown`, and listen to `changed`. Its picture button
 emits `image_requested`: let the person choose a picture, store it, then call `insert_image(url, description)`. For other files, `insert_link(url, text)` does the same.
 
+It has three layouts, over the same text:
+
+- **Side by side**: the text and its preview. Narrower than `narrow` pixels, it changes to tabs by itself.
+- **Tabs**: Write or Preview.
+- **Live**: every block is shown finished, tables and pictures too, and only the one being edited is text. A click, or
+  Enter with the keyboard, opens a block; a blank line starts the next one; Escape finishes. A selection stays inside
+  one block.
+
+Set the one to start with in `layout`. The person can choose another, and `layout_changed` tells you which; turn
+`layout_choice` off to decide it yourself.
+
 ## Style
 
 Set these in your theme, on the type `MarkdownLabel`:
@@ -41,6 +52,20 @@ Set these in your theme, on the type `MarkdownLabel`:
 - Constants, for heading sizes: `h1` to `h6`
 
 Fonts come from `RichTextLabel`: `bold_font`, `italics_font`, `mono_font` and the rest.
+
+The editor's buttons take their icons from the type `MarkdownEditor`: `heading`, `bold`, `italic`, `strike`, `quote`,
+`code`, `bullets`, `numbers`, `tasks`, `link`, `table` and `image`. One that's missing shows a word instead. To style its
+parts, make these type variations:
+
+| Part | Type variation | Of |
+|---|---|---|
+| The frame, and the bar in it | `MarkdownFrame`, `MarkdownBar` | `PanelContainer` |
+| The buttons, and the Write and Preview tabs | `MarkdownButton`, `MarkdownTab` | `Button` |
+| The layout choice | `MarkdownLayout` | `OptionButton` |
+| The text, and Live's open block | `MarkdownText`, `MarkdownBlockEdit` | `TextEdit` |
+| Live's finished blocks | `MarkdownBlock` | `RichTextLabel` |
+| The space around the finished text | `MarkdownPage` | `MarginContainer` |
+| The space between things | `MarkdownColumn`, `MarkdownBlocks`, `MarkdownPanes`, `MarkdownButtons` | `VBoxContainer` (the first two), `HBoxContainer`, `HFlowContainer` |
 
 ## Use the parser alone
 
