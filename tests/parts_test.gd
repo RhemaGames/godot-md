@@ -14,6 +14,8 @@ func _init():
 	ok("BBCode in the text stays text", bb.call("[b]x[/b]") == "[lb]b]x[lb]/b]", bb.call("[b]x[/b]"))
 	ok("raw HTML is text", bb.call("a <b>x</b>") == "a <b>x</b>", bb.call("a <b>x</b>"))
 	ok("an address can't close its tag", !bb.call("[x](</a][b]>)").contains("][b]"), bb.call("[x](</a][b]>)"))
+	var boxes = bb.call("> q\n\n```\nc\n```\n\n| a |\n| - |\n| b |")
+	ok("no cell is left to the theme's own border", boxes.count("[cell") == boxes.count("border="), boxes)
 	var label = load("res://addons/godot_md/markdown_label.tscn").instantiate()
 	root.add_child(label)
 	label.markdown = "**bold** [b]plain[/b] <i>x</i> [go](https://example.com)"
@@ -138,7 +140,7 @@ func _init():
 		th.set_color("default_color", "RichTextLabel", Color("13211f"))
 		ed.theme = th
 		ed.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 16)
-		ed.get_node("Panes/Text").hide()
+		ed.get_node("%Text").hide()
 		ed.image_loader = func(url, done): done.call(ImageTexture.create_from_image(im) if url.ends_with("road") else null)
 		ed.markdown = FileAccess.get_file_as_string("res://tests/sample.md")
 		for i in 10: await process_frame
