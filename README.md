@@ -42,7 +42,7 @@ It has three layouts, over the same text:
   one block.
 
 Set the one to start with in `layout`. The person can choose another, and `layout_changed` tells you which; turn
-`layout_choice` off to decide it yourself.
+`layout_choice` off to decide it yourself. `pictures` off takes the picture button away.
 
 ## Style
 
