@@ -22,6 +22,19 @@ func _init():
 	await process_frame
 	await process_frame
 	ok("what's shown", label.get_parsed_text() == "bold [b]plain[/b] <i>x</i> go", label.get_parsed_text())
+	var th_far = Theme.new()
+	th_far.set_constant("h2", "MarkdownLabel", 25)
+	th_far.set_constant("h3", "MarkdownLabel", 21)
+	th_far.set_type_variation("Far", "RichTextLabel")
+	th_far.set_constant("h2", "Far", 38)
+	label.theme = th_far
+	label.theme_type_variation = "Far"
+	label.markdown = "## Big\n\n### Less"
+	await process_frame
+	await process_frame
+	ok("a type variation's sizes go first, the rest stay", "font_size=38" in label.text and "font_size=21" in label.text, label.text)
+	label.theme_type_variation = ""
+	label.theme = null
 	var clicked = []
 	label.link_clicked.connect(func(u): clicked.append(u))
 	label.meta_clicked.emit("https://example.com")
