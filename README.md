@@ -42,7 +42,7 @@ It has three layouts, over the same text:
   one block.
 
 Set the one to start with in `layout`. The person can choose another, and `layout_changed` tells you which; turn
-`layout_choice` off to decide it yourself.
+`layout_choice` off to decide it yourself. `pictures` off takes the picture button away.
 
 ## Style
 
@@ -50,6 +50,9 @@ Set these in your theme, on the type `MarkdownLabel`:
 
 - Colors: `link`, `quote`, `code`, `line`
 - Constants, for heading sizes: `h1` to `h6`
+
+For a label that looks different, set the same names on a type variation of `RichTextLabel` and give the label that variation: what it
+has goes first.
 
 Fonts come from `RichTextLabel`: `bold_font`, `italics_font`, `mono_font` and the rest.
 
